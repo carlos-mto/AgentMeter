@@ -124,7 +124,7 @@ Use os botões da barra lateral ou o menu da bandeja para escolher uma visualiza
 - Barra horizontal compacta com uma conta Claude/Codex selecionada por provedor, nomes abreviados, percentuais e descrições de reinicialização ao passar o cursor.
 - Como o Widget, oculta provedores cuja conta selecionada ainda não tem uma leitura utilizável (não configurado, indisponível, com erros ou que exigem login); consulte esses estados no Dashboard.
 - Mantém sua escala compacta original, independente da ampliação do Widget.
-- Arraste fora dos controles para mover. Use o controle de alfinete para mantê-la acima de uma barra de tarefas e arraste até uma área livre dessa barra.
+- Arraste fora dos controles para mover. Use o botão da barra de tarefas (ou a opção **Integrar strip na barra de tarefas** do tray) para integrá-la à barra de tarefas, logo à esquerda da área de notificação, sem cartão e com fundo transparente; integrada, não é arrastável e um clique abre o dashboard. Integrada, aparece na **barra de tarefas de cada monitor** (principal: à esquerda da área de notificação; secundárias: à esquerda do relógio) e em **todas as áreas de trabalho virtuais**. Em uma barra principal vertical ou sem área de notificação ela se ajusta livremente ao longo da barra.
 - A fixação não reserva área de trabalho. A sobreposição cede quando a barra de tarefas é ocultada automaticamente ou outra aplicação está em tela cheia.
 
 Widget e Strip salvam **posições separadas**. **Open dashboard** preserva a visibilidade da visualização e a fixação; **Hide** ou desmarcar a opção na bandeja a oculta. Ambos reutilizam dados do Dashboard, sem consultas adicionais de cota.

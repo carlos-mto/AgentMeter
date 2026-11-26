@@ -146,7 +146,9 @@ pub(crate) fn set_taskbar_overlay(
     state: State<'_, widget::WidgetState>,
     enabled: bool,
 ) -> Result<widget::WidgetPreferences, String> {
-    widget::set_taskbar_overlay(&app, &state, enabled)
+    let preferences = widget::set_taskbar_overlay(&app, &state, enabled)?;
+    sync_widget_menu(&app, &preferences);
+    Ok(preferences)
 }
 
 #[tauri::command]

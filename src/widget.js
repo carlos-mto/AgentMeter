@@ -20,6 +20,9 @@ import { widgetAccountProviders } from "./account-model.js";
 const { invoke } = window.__TAURI__.core;
 const { emitTo, listen } = window.__TAURI__.event;
 
+// Secondary-taskbar mirror windows always render as a docked Strip.
+const mirror = new URLSearchParams(location.search).get("dock") === "secondary";
+
 const providersEl = document.getElementById("widget-providers");
 const statusEl = document.getElementById("widget-status");
 const dragHandleEl = document.getElementById("widget-drag-handle");
@@ -129,6 +132,8 @@ function renderMetric(quotaWindow, providerId) {
   return metric;
 }
 
+const docked = () => preferences.strip && preferences.taskbar_overlay;
+
 function renderProvider(provider, quota) {
   const row = el("section", `widget-provider${quota?.stale ? " cached" : ""}`);
   row.dataset.provider = provider.id;
@@ -139,7 +144,17 @@ function renderProvider(provider, quota) {
   const name = el("span", "provider-name", compactProviderName(provider, preferences.strip));
   const accountLabel = provider.accountLabel || (provider.multipleAccounts ? t("Current account") : null);
   name.title = [provider.name, accountLabel, quota?.plan].filter(Boolean).join(" · ");
-  heading.append(name);
+  if (docked()) {
+    // Tray-style: provider icon instead of the text name; full details stay
+    // available through the tooltip and the accessible name.
+    const mark = el("span", "provider-mark");
+    mark.append(widgetIcon(provider.id));
+    identity.title = name.title;
+    identity.setAttribute("aria-label", name.title);
+    identity.append(mark);
+  } else {
+    heading.append(name);
+  }
   if (!preferences.strip && quota?.plan) {
     const plan = el("span", "plan-label", quota.plan);
     plan.title = quota.plan;
@@ -263,7 +278,10 @@ function stripContentWidth() {
     },
     0,
   );
-  const controlsWidth = horizontalExtras(dragHandleEl) + visibleChildrenWidth(dragHandleEl);
+  // The head is display:none when docked, but its padding would still be read.
+  const controlsWidth = docked()
+    ? 0
+    : horizontalExtras(dragHandleEl) + visibleChildrenWidth(dragHandleEl);
   return Math.ceil(
     providerWidth +
       controlsWidth +
@@ -291,6 +309,10 @@ function render() {
 
 function applyPreferences(next) {
   preferences = { ...preferences, ...next };
+  if (mirror) {
+    preferences.strip = true;
+    preferences.taskbar_overlay = true;
+  }
   applyLanguage(preferences.language);
   preferences.widget_scale = widgetScalePercent(preferences.widget_scale);
   document.documentElement.style.setProperty(
@@ -310,8 +332,8 @@ function applyPreferences(next) {
     t(preferences.locked ? "Unlock widget position" : "Lock widget position"),
   );
   taskbarOverlayEl.title = t(preferences.taskbar_overlay
-    ? "Stop keeping the strip above the taskbar"
-    : "Keep strip above the taskbar");
+    ? "Undock strip from taskbar"
+    : "Dock strip in taskbar");
   taskbarOverlayEl.setAttribute("aria-label", taskbarOverlayEl.title);
   taskbarOverlayEl.setAttribute("aria-pressed", preferences.taskbar_overlay.toString());
   hideWidgetEl.title = t(preferences.strip ? "Hide strip" : "Hide widget");
@@ -348,8 +370,14 @@ async function changeWidgetScale(delta) {
 scaleDownEl.addEventListener("click", () => void changeWidgetScale(-WIDGET_SCALE_STEP));
 scaleUpEl.addEventListener("click", () => void changeWidgetScale(WIDGET_SCALE_STEP));
 
+widgetEl.addEventListener("click", (event) => {
+  if (!docked() || event.target.closest("button")) return;
+  void invoke("open_dashboard");
+});
+
 widgetEl.addEventListener("pointerdown", (event) => {
   if (
+    mirror ||
     event.button !== 0 ||
     (!preferences.strip && preferences.locked) ||
     (!preferences.strip && !event.target.closest(".widget-head")) ||
@@ -385,6 +413,20 @@ taskbarOverlayEl.addEventListener("click", () => {
       taskbarOverlayEl.title = t("Could not change taskbar overlay: {error}", { error });
     });
 });
+
+// The window can move between monitors with different scale factors, which
+// changes measured sizes. Re-arm the query each time the ratio changes.
+function watchPixelRatio() {
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
+    "change",
+    () => {
+      scheduleResize();
+      watchPixelRatio();
+    },
+    { once: true },
+  );
+}
+watchPixelRatio();
 
 await listen("quota-snapshot", ({ payload }) => {
   snapshot = payload;

@@ -24,6 +24,7 @@ const MIN_WIDGET_HEIGHT: f64 = 72.0;
 const MAX_WIDGET_HEIGHT: f64 = 560.0;
 const DEFAULT_STRIP_WIDTH: f64 = 560.0;
 const MIN_STRIP_WIDTH: f64 = 300.0;
+const MIN_DOCKED_STRIP_WIDTH: f64 = 56.0;
 const MAX_STRIP_WIDTH: f64 = 900.0;
 const STRIP_HEIGHT: f64 = 40.0;
 const SCREEN_MARGIN: i32 = 24;
@@ -468,8 +469,13 @@ fn initial_size(preferences: &WidgetPreferences) -> LogicalSize<f64> {
 
 fn content_size(preferences: &WidgetPreferences, width: f64, height: f64) -> LogicalSize<f64> {
     if preferences.strip {
+        let min_width = if preferences.taskbar_overlay {
+            MIN_DOCKED_STRIP_WIDTH
+        } else {
+            MIN_STRIP_WIDTH
+        };
         let width = if width.is_finite() {
-            width.clamp(MIN_STRIP_WIDTH, MAX_STRIP_WIDTH)
+            width.clamp(min_width, MAX_STRIP_WIDTH)
         } else {
             DEFAULT_STRIP_WIDTH
         };
@@ -675,11 +681,29 @@ pub fn set_taskbar_overlay(
     Ok(preferences)
 }
 
+/// Per-taskbar mirror Strips created by the taskbar watcher (`dock-<hwnd>`).
+fn is_mirror_window(window: &WebviewWindow) -> bool {
+    window.label().starts_with("dock-")
+}
+
 pub fn start_dragging(window: &WebviewWindow, state: &WidgetState) -> Result<(), String> {
+    if is_mirror_window(window) {
+        // Secondary-taskbar mirrors are positioned by the watcher only.
+        return Ok(());
+    }
     if window.label() != WINDOW_LABEL {
         return Err("only the companion window can use the drag command".to_string());
     }
     let preferences = state.snapshot()?;
+    #[cfg(target_os = "windows")]
+    if preferences.strip
+        && preferences.taskbar_overlay
+        && crate::windows::taskbar_overlay::primary_dock_available()
+    {
+        // Docked to the notification area: the position is not user-movable.
+        // Fallback placement (vertical taskbar, no tray) stays draggable.
+        return Ok(());
+    }
     if !preferences.strip && preferences.locked {
         return Err("unlock the widget before moving it".to_string());
     }
@@ -697,6 +721,17 @@ pub fn resize(
     width: f64,
     height: f64,
 ) -> Result<(), String> {
+    if is_mirror_window(window) {
+        // Mirrors are always a docked Strip; the watcher keeps them placed.
+        let width = if width.is_finite() {
+            width.clamp(MIN_DOCKED_STRIP_WIDTH, MAX_STRIP_WIDTH)
+        } else {
+            DEFAULT_STRIP_WIDTH
+        };
+        return window
+            .set_size(LogicalSize::new(width, STRIP_HEIGHT))
+            .map_err(|error| error.to_string());
+    }
     if window.label() != WINDOW_LABEL {
         return Err("only the companion window can resize itself".to_string());
     }
@@ -723,6 +758,19 @@ pub fn resize(
         Ok(())
     })();
     state.suspend_position_updates(false);
+
+    // Keep a docked Strip's right edge anchored to the tray right away instead
+    // of waiting for the watcher. This only moves the window, never persists.
+    #[cfg(windows)]
+    if result.is_ok() && preferences.strip && preferences.taskbar_overlay {
+        if let Err(error) = crate::windows::taskbar_overlay::snap_with_preferences(
+            window.app_handle(),
+            state,
+            &preferences,
+        ) {
+            eprintln!("could not re-dock the Strip after resizing: {error}");
+        }
+    }
     result
 }
 
@@ -1115,6 +1163,16 @@ mod tests {
         prefs.strip = true;
         assert_eq!(prefs.scale_factor(), 1.0);
         assert_eq!(initial_size(&prefs), LogicalSize::new(560.0, 40.0));
+        assert_eq!(
+            content_size(&prefs, 10000.0, 10000.0),
+            LogicalSize::new(900.0, 40.0)
+        );
+        assert_eq!(
+            content_size(&prefs, 1.0, 1.0),
+            LogicalSize::new(300.0, 40.0)
+        );
+        prefs.taskbar_overlay = true;
+        assert_eq!(content_size(&prefs, 1.0, 1.0), LogicalSize::new(56.0, 40.0));
         assert_eq!(
             content_size(&prefs, 10000.0, 10000.0),
             LogicalSize::new(900.0, 40.0)

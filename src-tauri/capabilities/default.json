@@ -2,7 +2,7 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
   "description": "Capability for the dashboard and widget windows",
-  "windows": ["main", "widget"],
+  "windows": ["main", "widget", "dock-*"],
   "permissions": [
     "core:default",
     "opener:default"

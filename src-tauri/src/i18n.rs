@@ -123,6 +123,7 @@ mod tests {
                 "Open dashboard",
                 "Show widget",
                 "Show strip",
+                "Dock strip in taskbar",
                 "Lock widget position",
                 "Launch at startup",
                 "Quit",

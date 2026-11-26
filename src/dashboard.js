@@ -16,7 +16,7 @@ import { i18n, t, applyLanguage, LANGUAGES } from "./i18n.js";
 import { dashboardStatistics } from "./dashboard-model.js";
 import { accountProviders, selectedAccountProvider, companionAccountSnapshot, nextAccountLabel } from "./account-model.js";
 const { invoke } = window.__TAURI__.core;
-const { emitTo, listen } = window.__TAURI__.event;
+const { emit, listen } = window.__TAURI__.event;
 
 const QUOTA_PROVIDERS = [
   {
@@ -150,14 +150,14 @@ themeEl.addEventListener("click", () => {
   const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
   localStorage.setItem(THEME_KEY, next);
   document.documentElement.dataset.theme = next;
-  void emitTo("widget", "widget-theme-changed", next).catch(() => {});
+  void emit("widget-theme-changed", next).catch(() => {});
 });
 
 // Follow the system only while the user has expressed no preference of their own.
 darkQuery.addEventListener("change", (event) => {
   if (localStorage.getItem(THEME_KEY)) return;
   document.documentElement.dataset.theme = event.matches ? "dark" : "light";
-  void emitTo("widget", "widget-theme-changed", document.documentElement.dataset.theme).catch(
+  void emit("widget-theme-changed", document.documentElement.dataset.theme).catch(
     () => {},
   );
 });
@@ -946,7 +946,7 @@ function recordQuotaObservation(result) {
 }
 
 function publishWidgetSnapshot() {
-  void emitTo("widget", "quota-snapshot", {
+  void emit("quota-snapshot", {
     ...companionAccountSnapshot(QUOTA_PROVIDERS, accountRegistry, quotaResults, providerSchedule),
     updatedAt: lastQuotaObservationAt?.getTime() ?? null,
     theme: document.documentElement.dataset.theme,

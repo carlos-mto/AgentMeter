@@ -124,7 +124,7 @@ Selecciona una vista desde los botones laterales o el menú de bandeja.
 - Barra horizontal compacta con una cuenta seleccionada de Claude/Codex por proveedor, nombres abreviados y porcentajes/tooltip de reinicio.
 - Como el Widget, oculta los proveedores cuya cuenta seleccionada aún no tiene una lectura utilizable (sin configurar, no disponible, con errores o que requieren iniciar sesión); consulta esos estados en el Dashboard.
 - Mantiene su escala compacta, independientemente de la ampliación del Widget.
-- Se arrastra fuera de sus controles. Activa el botón con forma de pin para mantenerla encima de una barra de tareas y colócala en una zona libre de esa barra.
+- Se arrastra fuera de sus controles. Usa el botón de la barra de tareas (o la opción **Integrar strip en la barra de tareas** del tray) para integrarla en la barra de tareas, justo a la izquierda del área de notificaciones, sin tarjeta y con fondo transparente; integrada no se arrastra y un clic abre el dashboard. Integrada aparece en la **barra de tareas de cada monitor** (principal: a la izquierda del área de notificaciones; secundarias: a la izquierda del reloj) y en **todos los escritorios virtuales**. En una barra principal vertical o sin área de notificaciones se ajusta libremente a lo largo de la barra.
 - No reserva espacio de trabajo. La superposición se aparta cuando la barra se oculta automáticamente o hay otra aplicación a pantalla completa.
 
 Widget y Strip recuerdan **posiciones separadas**. **Abrir Dashboard** conserva la visibilidad y la fijación; **Ocultar (Hide)** o desmarcar la opción de bandeja oculta la vista. Ambas reutilizan los datos del Dashboard sin hacer consultas adicionales.
@@ -188,7 +188,7 @@ La carpeta de datos es **`%LOCALAPPDATA%\stackly-agent-manager`**. Los directori
 - Las APIs de los proveedores no son públicas; sus formatos, planes y disponibilidad pueden cambiar por separado.
 - Estadísticas muestra una instantánea actual, no un historial guardado, informe de facturación de tokens ni predicción.
 - Los perfiles multicuenta son solo para Claude/Codex; no hay rotación automática.
-- Hay una única ventana de vista de escritorio: puedes moverla entre monitores, pero Widget/Strip **no se duplica automáticamente en cada monitor/barra de tareas**.
+- Widget y la Strip no integrada son una única ventana que puedes mover entre monitores; solo la Strip integrada se replica en la barra de tareas de cada monitor.
 - La caché se identifica explícitamente y no garantiza una cuota en tiempo real.
 
 <a id="development"></a>

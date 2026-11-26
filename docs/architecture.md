@@ -26,6 +26,7 @@ There are two persistent WebViews:
 |---|---|---|
 | `main` | Dashboard and the only frontend quota scheduler | **644 × 840 logical pixels**, minimum **380 × 520**, resizable, initially hidden |
 | `widget` | One shared desktop companion, rendered as Widget or Strip | Borderless, transparent, always on top, skipped in taskbar; initially hidden |
+| `dock-<hwnd>` | Docked Strip mirror, one per secondary taskbar (created/destroyed by the watcher) | Same as `widget`; tool window, shown on all virtual desktops |
 
 The `widget` entry's **244 × 164** configuration is a bootstrap size, not the
 current visible Widget size. `widget.rs` applies mode/scale dimensions and the
@@ -379,17 +380,27 @@ usable. Strip remains draggable.
 
 ### Taskbar overlay and recovery
 
-The Windows watcher can align Strip with the nearest primary or secondary
-Explorer taskbar, maintain topmost order without focus and preserve its saved
-long-axis coordinate. It is not an AppBar and reserves no work area. It yields
+The Windows watcher docks Strip on the primary Explorer taskbar, immediately
+left of its notification area (`TrayNotifyWnd`), vertically centred and not
+user-draggable. It also keeps one mirror Strip (`dock-<taskbar hwnd>` windows
+loading `widget.html?dock=secondary`) on every horizontal secondary taskbar,
+anchored left of the clock/notification buttons found through UI Automation
+(`SystemTrayIcon` descendants, cached ~2 s); mirrors are created on the main
+thread, destroyed when the taskbar disappears or the docked Strip is
+inactive/hidden, never persist positions and receive the same broadcast quota
+snapshot. All docked windows use `WS_EX_TOOLWINDOW` so they appear on every
+virtual desktop. On a vertical primary taskbar or one without a notification
+area it falls back to a free snap along the taskbar's long axis, preserving
+the saved long-axis coordinate. It maintains topmost order
+without focus. It is not an AppBar and reserves no work area. It yields
 to taskbar auto-hide and true fullscreen on the same monitor; Explorer overflow
 hosts or fullscreen elsewhere do not disable it.
 
 Recovery reconciles actual HWND visibility, not only Tauri's cached visibility.
 Startup/resume retries occur at **2 / 8 / 20 seconds** cumulative time, keeping
 saved mode/scale/position and respecting explicit hide/user movement. A missing
-monitor can use a fallback without erasing saved coordinates. There is only one
-companion: it is **not cloned across every monitor/taskbar**.
+monitor can use a fallback without erasing saved coordinates. Outside the docked
+Strip there is only one companion window.
 
 ## 9. Preferences, appearance and startup
 

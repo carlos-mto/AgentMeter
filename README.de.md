@@ -124,7 +124,7 @@ Mit den Knöpfen der Seitenleiste oder dem Tray-Menü eine Zusatzansicht wählen
 - Kompakte horizontale Leiste mit einem ausgewählten Claude-/Codex-Konto je Anbieter, abgekürzten Namen, Prozentwerten und Reset-Tooltips.
 - Blendet wie das Widget Anbieter aus, deren ausgewähltes Konto noch keine verwertbaren Werte hat (nicht konfiguriert, nicht verfügbar, Fehler oder Anmeldung erforderlich); diese Zustände stehen im Dashboard.
 - Behält ihre ursprüngliche kompakte Skalierung, unabhängig von der Widget-Vergrößerung.
-- Außerhalb der Bedienelemente ziehen, um sie zu bewegen. Mit dem Stecknadelknopf oberhalb einer Taskleiste anheften und auf einen freien Abschnitt ziehen.
+- Außerhalb der Bedienelemente ziehen, um sie zu bewegen. Mit dem Taskleisten-Knopf (oder der Tray-Option **Strip in die Taskleiste integrieren**) in die Taskleiste integrieren, direkt links neben dem Infobereich, ohne Karte und mit transparentem Hintergrund; integriert ist sie nicht verschiebbar, ein Klick öffnet das Dashboard. Integriert erscheint sie auf der **Taskleiste jedes Monitors** (primär: links neben dem Infobereich; sekundär: links neben der Uhr) und auf **allen virtuellen Desktops**. Bei einer vertikalen primären Taskleiste oder ohne Infobereich rastet sie stattdessen frei entlang der Taskleiste ein.
 - Das Anheften reserviert keine Arbeitsfläche. Die Überlagerung weicht zurück, wenn die Taskleiste automatisch verborgen wird oder eine andere App im Vollbild läuft.
 
 Widget und Strip speichern **getrennte Positionen**. **Open dashboard** erhält Sichtbarkeit und Taskleisten-Anheftung; **Hide** oder das Abwählen im Tray-Menü verbirgt die Zusatzansicht. Beide verwenden Dashboard-Daten ohne weitere Kontingentanfragen.
@@ -187,7 +187,7 @@ Der Datenordner ist **`%LOCALAPPDATA%\stackly-agent-manager`**. Externe CLI-Verz
 - Anbieterendpunkte sind undokumentiert; Verfügbarkeit, Tarife und Zeitfensterformate können unabhängig wechseln.
 - Statistics zeigt den aktuellen Stand, keine gespeicherte Nutzungshistorie, Token-Abrechnung oder Prognose.
 - Mehrkontenprofile werden nur für Claude/Codex unterstützt; automatische Rotation fehlt.
-- Es gibt ein einziges Zusatzfenster: Es kann zwischen Monitoren verschoben werden, Widget/Strip wird aber **nicht automatisch auf jedem Monitor/jeder Taskleiste dupliziert**.
+- Widget und die nicht integrierte Strip sind ein einziges Zusatzfenster, das zwischen Monitoren verschoben werden kann; nur die integrierte Strip wird auf der Taskleiste jedes Monitors gespiegelt.
 - Cache-Daten sind ausdrücklich gekennzeichnet und garantieren keine aktuellen Live-Kontingente.
 
 <a id="development"></a>

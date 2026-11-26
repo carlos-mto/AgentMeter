@@ -424,6 +424,78 @@ body {
   padding: 0 0.875rem;
 }
 
+/* Docked: no card, no controls. Provider icon + percentages sit in the
+   taskbar like a native tray indicator (widget-neon.css only targets
+   data-mode="widget", so it does not interfere). */
+:root[data-mode="strip"][data-taskbar-overlay="true"] body {
+  padding: 0.25rem 0.125rem;
+  background: transparent;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .widget {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  backdrop-filter: none;
+  border-radius: 0.3125rem;
+  cursor: default;
+  transition: background 0.12s;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .widget:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"]:not([data-theme="dark"]) .widget:hover {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .widget-head {
+  display: none;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .widget-provider {
+  background: transparent;
+  border-right: 0;
+  padding: 0 0.375rem;
+  column-gap: 0.3125rem;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .provider-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1rem;
+  height: 1rem;
+  color: var(--title);
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .provider-mark svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] [data-provider="claude"] .provider-mark {
+  color: #da785f;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] [data-provider="codex"] .provider-mark {
+  color: #9275f9;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .metric-period {
+  color: var(--label);
+  font-size: 0.5625rem;
+}
+
+:root[data-mode="strip"][data-taskbar-overlay="true"] .metric-value {
+  font-size: 0.6875rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .widget {
     backdrop-filter: none;

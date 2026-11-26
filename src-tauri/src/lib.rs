@@ -24,6 +24,7 @@ struct WidgetMenuState {
     quit: MenuItem<tauri::Wry>,
     widget: CheckMenuItem<tauri::Wry>,
     strip: CheckMenuItem<tauri::Wry>,
+    dock: CheckMenuItem<tauri::Wry>,
     locked: CheckMenuItem<tauri::Wry>,
 }
 
@@ -36,11 +37,13 @@ fn sync_widget_menu(app: &AppHandle, preferences: &widget::WidgetPreferences) {
         let _ = menu
             .strip
             .set_checked(preferences.mode() == widget::DisplayMode::Strip);
+        let _ = menu.dock.set_checked(preferences.taskbar_overlay);
         let _ = menu.locked.set_checked(preferences.locked);
         let tr = |key| i18n::text(preferences.language, key);
         let _ = menu.open.set_text(tr("Open dashboard"));
         let _ = menu.widget.set_text(tr("Show widget"));
         let _ = menu.strip.set_text(tr("Show strip"));
+        let _ = menu.dock.set_text(tr("Dock strip in taskbar"));
         let _ = menu.locked.set_text(tr("Lock widget position"));
         let _ = menu.startup.set_text(tr("Launch at startup"));
         let _ = menu.quit.set_text(tr("Quit"));
@@ -133,6 +136,14 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         strip_visible,
         None::<&str>,
     )?;
+    let dock_in_taskbar = CheckMenuItem::with_id(
+        app,
+        "dock-in-taskbar",
+        tr("Dock strip in taskbar"),
+        true,
+        widget_preferences.taskbar_overlay,
+        None::<&str>,
+    )?;
     let widget_locked = CheckMenuItem::with_id(
         app,
         "widget-locked",
@@ -157,6 +168,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
             &PredefinedMenuItem::separator(app)?,
             &show_widget,
             &show_strip,
+            &dock_in_taskbar,
             &widget_locked,
             &PredefinedMenuItem::separator(app)?,
             &launch_at_startup,
@@ -171,6 +183,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         quit: quit.clone(),
         widget: show_widget.clone(),
         strip: show_strip.clone(),
+        dock: dock_in_taskbar.clone(),
         locked: widget_locked.clone(),
     });
 
@@ -205,6 +218,18 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
                     };
                     if let Err(error) = result {
                         eprintln!("strip mode update failed: {error}");
+                    }
+                }
+            }
+            "dock-in-taskbar" => {
+                let state = app.state::<widget::WidgetState>();
+                if let Ok(preferences) = state.snapshot() {
+                    match widget::set_taskbar_overlay(app, &state, !preferences.taskbar_overlay) {
+                        Ok(preferences) => sync_widget_menu(app, &preferences),
+                        Err(error) => {
+                            eprintln!("dock in taskbar update failed: {error}");
+                            sync_widget_menu(app, &preferences);
+                        }
                     }
                 }
             }

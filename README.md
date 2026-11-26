@@ -124,8 +124,8 @@ Use the sidebar buttons or tray menu to choose a companion view.
 - A compact horizontal bar with one selected Claude/Codex account per provider, abbreviated labels and inline percentages/reset tooltips.
 - Like Widget, hides providers whose selected account has no usable reading yet (not configured, unavailable, errors or sign-in required); check the Dashboard for those states.
 - Keeps its original compact scale, independent of Widget magnification.
-- Drag outside its controls to move it. Use the pin-shaped control to keep it above a taskbar, then drag it to a free section of that taskbar.
-- Pinning does not reserve work area. The overlay yields when the taskbar is auto-hidden or another app is full-screen.
+- Drag outside its controls to move it. Use the taskbar button (or the tray option **Dock strip in taskbar**) to dock it in the taskbar, immediately left of the notification area, with no card and a transparent background; docked, it is not draggable and a click opens the dashboard. When docked it appears on **every monitor's taskbar** (primary: left of the notification area; secondary: left of the clock) and on **all virtual desktops**. On a vertical primary taskbar, or one without a notification area, it snaps freely along the taskbar instead.
+- Docking does not reserve work area. The overlay yields when the taskbar is auto-hidden or another app is full-screen.
 
 Widget and Strip remember **separate positions**. **Open dashboard** preserves companion visibility and taskbar pin; **Hide** or unchecking the tray option hides the companion. Both reuse Dashboard data without making additional quota requests.
 
@@ -188,7 +188,7 @@ The local data root is **`%LOCALAPPDATA%\stackly-agent-manager`**. External CLI 
 - Provider endpoints are undocumented; availability, plans and window formats can change independently.
 - Statistics are a current snapshot, not a stored usage history, token-billing report or forecast.
 - Multi-account profiles are supported only for Claude/Codex; automatic rotation is not implemented.
-- There is one companion window: it can move between monitors, but Widget/Strip is **not duplicated automatically on every monitor/taskbar**.
+- Widget and the undocked Strip are a single companion window that can move between monitors; only the docked Strip is mirrored on every monitor's taskbar.
 - Cached data is explicitly marked and is not a guarantee of live quota.
 
 <a id="development"></a>

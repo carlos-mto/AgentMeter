@@ -124,7 +124,7 @@ Usa i pulsanti della barra laterale o il menu dell'area di notifica per sceglier
 - Barra orizzontale compatta con un account Claude/Codex selezionato per provider, etichette abbreviate, percentuali e suggerimenti sui ripristini.
 - Come il Widget, nasconde i provider il cui account selezionato non ha ancora una lettura utilizzabile (non configurato, non disponibile, con errori o che richiedono l'accesso); controlla questi stati nel Dashboard.
 - Mantiene la scala compatta originale, indipendente dall'ingrandimento del Widget.
-- Trascina fuori dai controlli per spostarla. Usa il controllo a forma di puntina per mantenerla sopra una barra delle applicazioni, poi trascinala in una zona libera.
+- Trascina fuori dai controlli per spostarla. Usa il pulsante della barra delle applicazioni (o l'opzione **Integra strip nella barra delle applicazioni** del tray) per integrarla nella barra, subito a sinistra dell'area di notifica, senza scheda e con sfondo trasparente; integrata non si trascina e un clic apre il dashboard. Integrata, appare nella **barra delle applicazioni di ogni monitor** (principale: a sinistra dell'area di notifica; secondarie: a sinistra dell'orologio) e su **tutti i desktop virtuali**. Su una barra principale verticale o senza area di notifica si aggancia liberamente lungo la barra.
 - Il fissaggio non riserva spazio sul desktop. La sovrapposizione si ritira quando la barra delle applicazioni si nasconde automaticamente o un'altra app è a schermo intero.
 
 Widget e Strip ricordano **posizioni separate**. **Open dashboard** mantiene visibilità e fissaggio della vista; **Hide** o deselezionare l'opzione nel menu la nasconde. Entrambi riutilizzano i dati del Dashboard senza ulteriori richieste di quota.
@@ -187,7 +187,7 @@ La cartella dati è **`%LOCALAPPDATA%\stackly-agent-manager`**. Le directory CLI
 - Gli endpoint dei provider non sono documentati; disponibilità, piani e formati possono cambiare indipendentemente.
 - Statistics rappresenta lo stato corrente, non uno storico salvato, un rapporto di fatturazione dei token o una previsione.
 - Profili con più account sono supportati solo per Claude/Codex; la rotazione automatica non è implementata.
-- Esiste una sola finestra ausiliaria: può spostarsi tra monitor, ma Widget/Strip **non viene duplicato automaticamente su ogni monitor/barra delle applicazioni**.
+- Widget e la Strip non integrata sono una sola finestra ausiliaria che può spostarsi tra monitor; solo la Strip integrata viene replicata nella barra delle applicazioni di ogni monitor.
 - I dati in cache sono segnalati esplicitamente e non garantiscono quote in tempo reale.
 
 <a id="development"></a>

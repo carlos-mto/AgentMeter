@@ -50,3 +50,12 @@ windows-sys = { version = "0.61", features = [
 ] }
 
 winreg = "0.55"
+# COM + UI Automation, used to find the clock/notification buttons of secondary
+# taskbars (they are XAML, not HWND children).
+windows = { version = "0.61", features = [
+  "Win32_Foundation",
+  "Win32_System_Com",
+  "Win32_System_Ole",
+  "Win32_System_Variant",
+  "Win32_UI_Accessibility",
+] }
